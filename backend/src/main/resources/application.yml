@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy}
+    username: ${SPRING_DATASOURCE_USERNAME:pharmacy}
+    password: ${SPRING_DATASOURCE_PASSWORD:pharmacy}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+    open-in-view: false
+
+# Comma-separated list of allowed origins for CORS
+app:
+  cors:
+    allowed-origins: http://localhost:3000

@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pharmacy-db
+    environment:
+      POSTGRES_DB: pharmacy
+      POSTGRES_USER: pharmacy
+      POSTGRES_PASSWORD: pharmacy
+    ports:
+      - "5432:5432"
+    volumes:
+      - pharmacy_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacy -d pharmacy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: pharmacy-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/pharmacy
+      SPRING_DATASOURCE_USERNAME: pharmacy
+      SPRING_DATASOURCE_PASSWORD: pharmacy
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: pharmacy-frontend
+    depends_on:
+      - backend
+    environment:
+      # Browser (host) talks to the backend via the published port
+      NEXT_PUBLIC_API_URL: http://localhost:8080/api
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Live-mount source for hot reload; keep the image's node_modules
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+
+volumes:
+  pharmacy_db_data:
